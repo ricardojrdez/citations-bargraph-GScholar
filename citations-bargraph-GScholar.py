@@ -51,7 +51,7 @@ GSCHOLAR_ID=''
 GSCHOLAR_URL="https://scholar.google.es/citations?user="
 DEFAULT_ROTATION = 90
 
-help_text = f'''usage: {script_name} [-h] [-f FILENAME] [-s start_year] [-e end_year] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
+help_text = f'''usage: {script_name} [-h] [-f FILENAME] [-s start_year] [-e end_year] [-l] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
 Gets the citation bargraph of a Google Scholar profile
 
 
@@ -64,6 +64,8 @@ Options:
             Init year of the bargraph
     -e, --year-end=2021
             End year of the bargraph
+    -l, --last-5-years
+            Plot the last 5 complete years plus the current year, as in Google Scholar's 'Since YYYY' column (cannot be combined with -s/--year-start or -e/--year-end).
     -r, --rotation=DEGREES
             Rotate the year labels counterclockwise in degrees (default: {DEFAULT_ROTATION}).
     -u, --gscholar-url={GSCHOLAR_URL}
@@ -77,15 +79,16 @@ def usage_error(exit_code=0):
 def main(argv):
     logging.basicConfig(level=default_log_level)
     filename = ''
-    year_start = -1
-    year_end = -1
+    year_start = None
+    year_end = None
+    last_5_years = False
     rotation = DEFAULT_ROTATION
     gscholar_url = GSCHOLAR_URL
     gscholar_id = GSCHOLAR_ID
 
     try:
-        opts, _args = getopt.getopt(argv, "e:f:hr:s:u:", [
-            "year-end=", "filename=", "help", "rotation=", "year-start=", "gscholar-url="])
+        opts, _args = getopt.getopt(argv, "e:f:hlr:s:u:", [
+            "year-end=", "filename=", "help", "last-5-years", "rotation=", "year-start=", "gscholar-url="])
     except getopt.GetoptError as e:
         logger.error(e)
         usage_error(2)
@@ -98,6 +101,8 @@ def main(argv):
                 year_start = int(arg)
             elif opt in ("-e", "--year-end"):
                 year_end = int(arg)
+            elif opt in ("-l", "--last-5-years"):
+                last_5_years = True
             elif opt in ("-r", "--rotation"):
                 rotation = float(arg)
                 if not np.isfinite(rotation):
@@ -113,6 +118,10 @@ def main(argv):
             logger.error('Years must be integer values')
         usage_error(2)
 
+    if last_5_years and (year_start is not None or year_end is not None):
+        logger.error('Option --last-5-years cannot be combined with --year-start or --year-end')
+        usage_error(2)
+
     try:
         gscholar_id = _args[0]
     except IndexError:
@@ -123,10 +132,14 @@ def main(argv):
     researcher_name = get_name(soup)
     researcher_affiliation = get_affiliation(soup)
 
-    if year_start == -1:
-        year_start = years[0]
-    if year_end == -1:
-        year_end= years[-1]
+    if last_5_years:
+        year_start = years[-6] if len(years) >= 6 else years[0]
+        year_end = years[-1]
+    else:
+        if year_start is None:
+            year_start = years[0]
+        if year_end is None:
+            year_end = years[-1]
 
     if filename == '':
         filename = '{}_{}_{}.pdf'.format(year_start, year_end,

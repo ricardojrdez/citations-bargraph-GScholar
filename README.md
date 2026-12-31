@@ -14,7 +14,7 @@ This script relies on `BeautifulSoup` to scrap the HMTL and `matplotlib` to gene
 ## Usage
 
 ```
-usage: citations-bargraph-GScholar.py [-h] [-f FILENAME] [-s start_year] [-e end_year] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
+usage: citations-bargraph-GScholar.py [-h] [-f FILENAME] [-s start_year] [-e end_year] [-l] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
 Gets the citation bargraph of a Google Scholar profile 
 
 
@@ -27,6 +27,8 @@ Options:
             Init year of the bargraph
     -e, --year-end=2021
             End year of the bargraph
+    -l, --last-5-years
+            Plot the last 5 complete years plus the current year, as in Google Scholar's 'Since YYYY' column (cannot be combined with -s/--year-start or -e/--year-end).
     -r, --rotation=DEGREES
             Rotate the year labels counterclockwise in degrees (default: 90).
     -u, --gscholar-url=https://scholar.google.es/citations?user=
@@ -49,6 +51,16 @@ $ python3 citations-bargraph-GScholar.py -r 45 HlQC1OcAAAAJ
 ```
 
 This command draws diagonal year labels, each anchored to its tick, as in [this example](images/2012_2026_RJRodriguez_rotation45.pdf). Use `-r 0` for horizontal labels. Negative angles rotate the labels clockwise (for instance, `--rotation=-45`).
+
+### Plotting only the last 5 years
+
+Use `-l`/`--last-5-years` to plot the last 5 complete years plus the current year (matching Google Scholar's "Since YYYY" column and keeping the 5-year average in the title):
+
+```
+$ python3 citations-bargraph-GScholar.py -l HlQC1OcAAAAJ
+```
+
+If the profile has fewer than 6 years of citation data, all available years are plotted. This option cannot be combined with `-s`/`--year-start` or `-e`/`--year-end`.
 
 ## License
 
