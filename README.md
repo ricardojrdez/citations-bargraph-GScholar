@@ -60,7 +60,7 @@ Use `-l`/`--last-5-years` to plot the last 5 complete years plus the current yea
 $ python3 citations-bargraph-GScholar.py -l HlQC1OcAAAAJ
 ```
 
-If the profile has fewer than 6 years of citation data, all available years are plotted. This option cannot be combined with `-s`/`--year-start` or `-e`/`--year-end`.
+At the time of writing (December 2026), this command plots the years 2021–2026, as in [this example](images/2021_2026_RJRodriguez_last5years.pdf). If the profile has fewer than 6 years of citation data, all available years are plotted. This option cannot be combined with `-s`/`--year-start` or `-e`/`--year-end`.
 
 ## License
 
